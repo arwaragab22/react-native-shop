@@ -1,0 +1,11 @@
+# Environment and credentials. .env.example is the only env file that may be committed.
+.env
+.env.*
+!.env.example
+
+# Firebase Admin credentials
+serviceAccountKey.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.p12

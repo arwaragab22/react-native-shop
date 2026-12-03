@@ -1,0 +1,38 @@
+Server running on port 5000
+CR1ZRVFBjxWtxK2QPdNxiYsBjzm1 {
+  fullName: 'Audit Tester',
+  mobile: '01012345678',
+  address: '1 Audit Street',
+  city: 'Cairo',
+  notes: 'stripe test mode audit'
+} stripe
+Webhook received!
+Webhook received!
+Event type: checkout.session.completed
+{
+  id: 'cs_test_b03FUowo8PnbNSSTBgmIpnXHd9GZ5fFBkr7MMnbcngdLVsYx9HWTVWp3zA',
+  object: 'checkout.session',
+  payment_status: 'unpaid',
+  metadata: { orderId: 'xLztotNUccaL0SgWk1pU' }
+} evvvvvvvvvvvvvvvvvent
+Payment is not completed
+Webhook received!
+Event type: checkout.session.expired
+Webhook received!
+Event type: checkout.session.completed
+{
+  id: 'cs_test_b03FUowo8PnbNSSTBgmIpnXHd9GZ5fFBkr7MMnbcngdLVsYx9HWTVWp3zA',
+  object: 'checkout.session',
+  payment_status: 'paid',
+  metadata: { orderId: 'xLztotNUccaL0SgWk1pU' }
+} evvvvvvvvvvvvvvvvvent
+Event processed successfully
+Webhook received!
+Event type: checkout.session.completed
+{
+  id: 'cs_test_b03FUowo8PnbNSSTBgmIpnXHd9GZ5fFBkr7MMnbcngdLVsYx9HWTVWp3zA',
+  object: 'checkout.session',
+  payment_status: 'paid',
+  metadata: { orderId: 'xLztotNUccaL0SgWk1pU' }
+} evvvvvvvvvvvvvvvvvent
+Event already processed

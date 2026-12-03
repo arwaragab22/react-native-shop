@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+*.pem
+*.p12
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+.vscode/
+.idea/
+.DS_Store

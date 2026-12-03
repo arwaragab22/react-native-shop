@@ -1,0 +1,2 @@
+◇ injected env (2) from .env
+The `credentials` option is deprecated. Please use the `auth` object constructor instead. For more details, see https://cloud.google.com/docs/authentication/external/externally-sourced-credentials.
