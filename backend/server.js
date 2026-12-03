@@ -1,13 +1,18 @@
 
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
+
+require("dotenv").config({ path: path.join(__dirname, ".env") });
 
 const app = express();
-
-require("dotenv").config();
 const cors = require("cors");
 
 app.use(cors({
-  origin: "http://localhost:5173"
+  origin: [
+    "http://localhost:5173",
+    "https://react-native-shop-lilac.vercel.app",
+  ],
 }));
 // Using Express
 
@@ -15,14 +20,52 @@ app.use(cors({
 const bodyParser = require('body-parser');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-const { initializeApp, cert } = require("firebase-admin/app");
+const { initializeApp, cert, getApps } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 
-const serviceAccount = require("./serviceAccountKey.json");
-initializeApp({
-  credential: cert(serviceAccount),
-});
+function loadServiceAccount() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (typeof raw === "string" && raw.trim() !== "") {
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT must be valid service account JSON");
+    }
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      typeof parsed.project_id !== "string" ||
+      typeof parsed.client_email !== "string" ||
+      typeof parsed.private_key !== "string"
+    ) {
+      throw new Error("FIREBASE_SERVICE_ACCOUNT is missing required service account fields");
+    }
+    return parsed;
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is required");
+  }
+
+  const keyPath = path.join(__dirname, "serviceAccountKey.json");
+  if (!fs.existsSync(keyPath)) {
+    throw new Error("Firebase Admin credentials are missing. Set FIREBASE_SERVICE_ACCOUNT or add serviceAccountKey.json.");
+  }
+
+  try {
+    return JSON.parse(fs.readFileSync(keyPath, "utf8"));
+  } catch {
+    throw new Error("serviceAccountKey.json is not valid JSON");
+  }
+}
+
+if (getApps().length === 0) {
+  initializeApp({
+    credential: cert(loadServiceAccount()),
+  });
+}
 
 const db = getFirestore();
 const { priceOrder } = require("./pricing");
@@ -103,7 +146,7 @@ app.post("/create-checkout-session", requireAuth, async (req, res) => {
       ui_mode: "embedded_page",
       line_items: quote.stripeLineItems,
       mode: "payment",
-      return_url: `http://localhost:5173/return?session_id={CHECKOUT_SESSION_ID}`,
+      return_url: `${frontendBaseUrl()}/return?session_id={CHECKOUT_SESSION_ID}`,
       metadata: {
         orderId: orderRef.id,
       },
@@ -122,6 +165,17 @@ app.post("/create-checkout-session", requireAuth, async (req, res) => {
     res.status(status).json({ error: error.message });
   }
 });
+
+function frontendBaseUrl() {
+  const configured = typeof process.env.FRONTEND_URL === "string"
+    ? process.env.FRONTEND_URL.trim().replace(/\/+$/, "")
+    : "";
+  if (configured) return configured;
+  if (process.env.VERCEL) {
+    throw codError(500, "FRONTEND_URL is required");
+  }
+  return "http://localhost:5173";
+}
 
 function codError(status, message) {
   const error = new Error(message);
@@ -377,6 +431,10 @@ app.get("/order-status/:sessionId", requireAuth, async (req, res) => {
   });
 });
 
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
+module.exports = app;
+
+if (!process.env.VERCEL) {
+  app.listen(5000, () => {
+    console.log("Server running on port 5000");
+  });
+}
