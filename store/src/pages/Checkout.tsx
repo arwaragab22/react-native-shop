@@ -8,6 +8,7 @@ import { useCartSyncState } from "@/features/cart/hook/useSyncCart";
 import { removeCart, type CartState } from "@/store/cart/cartSlice";
 import { clearSavedCart } from "@/store/cart/service/cartApi";
 import { fetchOrders } from "@/components/orders/ordersSlice";
+import { API_URL } from "@/lib/api";
 import { getAuthToken } from "@/lib/firebase";
 import { sellingPrice } from "@/lib/sellingPrice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
@@ -99,7 +100,7 @@ const [shippingAddress, setShippingAddress] =
     setPlacingOrder(true);
     try {
       const token = await getAuthToken();
-      const response = await fetch("http://localhost:5000/create-cod-order", {
+      const response = await fetch(`${API_URL}/create-cod-order`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

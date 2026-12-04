@@ -1,3 +1,4 @@
+import { API_URL } from "@/lib/api";
 import { getAuthToken } from "@/lib/firebase";
 
 export type OrderItem = {
@@ -38,7 +39,7 @@ export function orderWasPlaced(order: Order) {
   return order.paymentStatus === "paid";
 }
 
-const ORDERS_URL = "http://localhost:5000/orders";
+const ORDERS_URL = `${API_URL}/orders`;
 
 function asText(value: unknown) {
   return typeof value === "string" ? value : "";

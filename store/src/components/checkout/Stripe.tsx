@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { API_URL } from "@/lib/api";
 import { getAuthToken } from "@/lib/firebase";
 import { useAppSelector } from "@/store/store";
 import type { ShippingValues } from "./ShippingForm";
@@ -11,7 +12,7 @@ function Stripe({shippingAddress }:{shippingAddress:ShippingValues | null}) {
   const cartLines = useAppSelector((state) => state.cart);
 
   const fetchClientSecret = useCallback(() => {
-    return getAuthToken().then((token) => fetch("http://localhost:5000/create-checkout-session", {
+    return getAuthToken().then((token) => fetch(`${API_URL}/create-checkout-session`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

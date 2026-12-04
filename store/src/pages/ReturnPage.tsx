@@ -7,6 +7,7 @@ export type PaymentResultStatus = "loading" | "success" | "pending" | "error";
 import { removeCart } from "@/store/cart/cartSlice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
 import { clearSavedCart } from "@/store/cart/service/cartApi";
+import { API_URL } from "@/lib/api";
 import { auth, getAuthToken } from "@/lib/firebase";
 import { fetchOrders } from "@/components/orders/ordersSlice";
 
@@ -87,7 +88,7 @@ export default function ReturnPage() {
         if (stopped) return;
 
         const response = await axios.get(
-          `http://localhost:5000/order-status/${session_id}`,
+          `${API_URL}/order-status/${session_id}`,
           {
             headers: { Authorization: `Bearer ${token}` },
             signal: controller.signal,
